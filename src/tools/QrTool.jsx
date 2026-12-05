@@ -62,6 +62,13 @@ export default function QrTool() {
       return;
     }
 
+    // Halb getippte Farben nicht an die Bibliothek geben, alten Code stehen lassen
+    const isHex = (c) => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.trim());
+    if (!isHex(darkColor) || !isHex(lightColor)) {
+      setErrorMsg('Farben bitte als Hex-Wert eingeben, z. B. #1f3f9e.');
+      return;
+    }
+
     QRCode.toCanvas(
       canvasRef.current,
       text,

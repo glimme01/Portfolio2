@@ -88,6 +88,26 @@ export const TOOLS_DATA = [
     badge: 'OFFLINE',
     tags: ['bild', 'konvertieren', 'umwandeln', 'format', 'png', 'jpg', 'webp', 'transparenz'],
   },
+  {
+    id: 'pomodoro',
+    title: 'Pomodoro Fokus-Timer',
+    category: 'ALLTAG',
+    path: '/pomodoro',
+    icon: 'IconPomodoro',
+    description: 'Steigere deinen Fokus mit 25/5-Minuten-Sessions, harmonischem Web-Audio-Gong und Zyklus-Zähler.',
+    badge: 'OFFLINE',
+    tags: ['pomodoro', 'fokus', 'timer', 'lernen', 'zeit', 'pause', 'stoppuhr', 'sound', 'produktivitaet'],
+  },
+  {
+    id: 'text-transformer',
+    title: 'Text-Transformer & Fonts',
+    category: 'ALLTAG',
+    path: '/text',
+    icon: 'IconTextTransformer',
+    description: 'Wandle Text in fette 𝗕𝗼𝗹𝗱-Fonts, Fraktur, Schreibschrift, Kapitälchen und Case-Styles mit 1-Klick-Kopieren.',
+    badge: 'OFFLINE',
+    tags: ['text', 'transformer', 'fonts', 'bold', 'fett', 'fraktur', 'schrift', 'fancy', 'uppercase', 'lowercase', 'case'],
+  },
 
   // KATEGORIE: SPIELEREI
   {
@@ -119,6 +139,29 @@ export const TOOLS_DATA = [
     description: 'Errate das deutsche 5-Buchstaben-Wort des Tages in 6 Versuchen mit Tastatur-Feedback und Statistik.',
     badge: 'OFFLINE',
     tags: ['wordle', 'wort', 'raetsel', 'deutsch', 'wortspiel', 'tageswort', 'buchstaben'],
+  },
+
+  // KATEGORIE: SPIELEREI (Spiele)
+  {
+    id: 'vektorrennen',
+    title: 'Vektorrennen',
+    category: 'SPIELEREI',
+    path: '/vektorrennen',
+    icon: 'IconRace',
+    description: 'Das Autorennen von der letzten Heftseite: Tempo pro Zug um ein Kästchen ändern, nicht aus der Kurve fliegen. Bis zu 4 Leute oder gegen den Computer.',
+    badge: 'OFFLINE',
+    tags: ['spiel', 'game', 'rennen', 'auto', 'vektor', 'racetrack', 'karopapier', 'ipad', 'multiplayer', 'pause', 'langeweile'],
+  },
+
+  {
+    id: 'heftrand',
+    title: 'Heftrand',
+    category: 'SPIELEREI',
+    path: '/heftrand',
+    icon: 'IconClimb',
+    description: 'Kletterspiel: Zieh Hände und Füße des Strichmännchens von Griff zu Griff die Heftseite hoch, bevor der Tintenkiller kommt.',
+    badge: 'OFFLINE',
+    tags: ['spiel', 'game', 'klettern', 'climb', 'strichmännchen', 'stickman', 'ipad', 'touch', 'pause', 'langeweile'],
   },
 
   // KATEGORIE: TECHNIK

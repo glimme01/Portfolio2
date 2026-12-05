@@ -52,20 +52,25 @@ export default function SpeedTool() {
     setErrorMessage('');
 
     try {
-      // 1. PING-MESSUNG (10 kleine Requests)
+      // 1. PING-MESSUNG (1 Aufwärm-Request für DNS/TLS-Handshake + 6 Messungen)
       const pingTimes = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 7; i++) {
         const start = performance.now();
-        await fetch(`https://speed.cloudflare.com/__down?bytes=0&r=${Math.random()}`, {
+        const pingRes = await fetch(`https://speed.cloudflare.com/__down?bytes=0&r=${Math.random()}`, {
           cache: 'no-store',
         });
+        await pingRes.arrayBuffer();
         const duration = performance.now() - start;
-        pingTimes.push(duration);
-        setProgress(5 + Math.round((i / 6) * 20));
+        if (i > 0) pingTimes.push(duration);
+        setProgress(5 + Math.round((i / 7) * 20));
       }
 
-      // Durchschnittlicher Ping
-      const avgPing = Math.round(pingTimes.reduce((a, b) => a + b, 0) / pingTimes.length);
+      // Median-Ping (robust gegen einzelne Ausreißer)
+      pingTimes.sort((a, b) => a - b);
+      const mid = Math.floor(pingTimes.length / 2);
+      const avgPing = Math.round(
+        pingTimes.length % 2 ? pingTimes[mid] : (pingTimes[mid - 1] + pingTimes[mid]) / 2
+      );
       setPing(avgPing);
       setProgress(28);
 
@@ -92,12 +97,12 @@ export default function SpeedTool() {
           setProgress(Math.min(65, currentPercent));
         }
       } else {
-        await res.blob();
+        receivedBytes = (await res.blob()).size;
       }
 
       const dlDurationSeconds = (performance.now() - dlStart) / 1000;
-      // Bits pro Sekunde in Mbit/s (Megabit = 1.000.000 Bits)
-      const dlMbit = (dlBytes * 8) / dlDurationSeconds / 1000000;
+      // Bits pro Sekunde in Mbit/s (Megabit = 1.000.000 Bits), gemessen an tatsächlich empfangenen Bytes
+      const dlMbit = (receivedBytes * 8) / dlDurationSeconds / 1000000;
       const finalDl = parseFloat(dlMbit.toFixed(1));
       setDownloadSpeed(finalDl);
       setProgress(68);
@@ -241,10 +246,10 @@ export default function SpeedTool() {
                 height: '16px',
                 width: '100%',
                 backgroundColor: 'var(--bg-subtle)',
-                border: '2px solid #111111',
+                border: '2px solid var(--ink)',
                 borderRadius: '0px',
                 overflow: 'hidden',
-                boxShadow: '2px 2px 0 #111111',
+                boxShadow: 'none',
               }}
             >
               <div

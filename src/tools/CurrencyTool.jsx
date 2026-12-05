@@ -112,7 +112,7 @@ export default function CurrencyTool() {
           setIsOfflineMode(true);
           setFetchError('Offline: Standard-Kurse verwendet.');
         }
-      } catch (cacheErr) {
+      } catch {
         setRates(INITIAL_FALLBACK_RATES);
         setIsOfflineMode(true);
       }
@@ -145,8 +145,10 @@ export default function CurrencyTool() {
 
   // Berechnung
   const convertedAmount = useMemo(() => {
-    const val = parseFloat(amount.replace(',', '.'));
-    if (isNaN(val) || val <= 0) return '0.00';
+    // Deutsches Format: "1.000,50" -> Punkte sind Tausendertrenner, Komma ist Dezimaltrenner
+    const normalized = amount.includes(',') ? amount.replace(/\./g, '').replace(',', '.') : amount;
+    const val = parseFloat(normalized);
+    if (isNaN(val) || val <= 0) return '0,00';
 
     // Basis ist EUR in der API
     const rateFrom = rates[fromCurr] || 1;

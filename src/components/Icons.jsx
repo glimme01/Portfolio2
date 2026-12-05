@@ -348,3 +348,71 @@ export function IconClose(props) {
     </svg>
   );
 }
+
+// 13. Pomodoro Timer
+export function IconPomodoro(props) {
+  return (
+    <svg {...defaultProps} {...props}>
+      <circle cx="12" cy="14" r="8" />
+      <path d="M12 14l3-3" />
+      <path d="M12 6V2" />
+      <path d="M8 2h8" />
+    </svg>
+  );
+}
+
+// 14. Text Transformer
+export function IconTextTransformer(props) {
+  return (
+    <svg {...defaultProps} {...props}>
+      <polyline points="4 7 4 4 20 4 20 7" />
+      <line x1="9" y1="20" x2="15" y2="20" />
+      <line x1="12" y1="4" x2="12" y2="20" />
+    </svg>
+  );
+}
+
+// Star (Favoriten)
+export function IconStar(props) {
+  return (
+    <svg {...defaultProps} {...props}>
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+    </svg>
+  );
+}
+
+export function IconStarFilled(props) {
+  return (
+    <svg {...defaultProps} fill="currentColor" {...props}>
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+    </svg>
+  );
+}
+
+
+// Vektorrennen: Zugpunkte mit Pfeil
+export function IconRace(props) {
+  return (
+    <svg {...defaultProps} {...props}>
+      <circle cx="4.5" cy="19.5" r="1.6" />
+      <circle cx="10.5" cy="14" r="1.6" />
+      <path d="M5.8 18.3 9.3 15.1" />
+      <path d="M11.8 12.9 20 6" />
+      <path d="M14.5 5.5H20.5V11.5" />
+    </svg>
+  );
+}
+
+// Heftrand: Strichmännchen an der Wand
+export function IconClimb(props) {
+  return (
+    <svg {...defaultProps} {...props}>
+      <circle cx="12" cy="5" r="2" />
+      <path d="M12 7v7" />
+      <path d="M12 9 8 6.5 7 3" />
+      <path d="M12 9l4 1.5 1.5-2.5" />
+      <path d="M12 14l-3 3 1 4" />
+      <path d="M12 14l3.5 2 .5 3" />
+    </svg>
+  );
+}

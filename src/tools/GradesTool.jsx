@@ -29,7 +29,6 @@ export default function GradesTool() {
   });
 
   // State für neue Noteneingabe
-  const [selectedGrade, setSelectedGrade] = useState(2.0);
   const [customGradeInput, setCustomGradeInput] = useState('2.0');
   const [selectedWeight, setSelectedWeight] = useState(1);
   const [gradeName, setGradeName] = useState('');
@@ -134,16 +133,24 @@ export default function GradesTool() {
     let color = 'var(--success-green)';
     let isPossible = true;
 
-    if (rounded < 1.0) {
+    // Grenzen mit dem exakten Wert prüfen: z. B. 0,96 würde sonst auf 1,0 gerundet als "machbar" gelten
+    if (needed < 1.0) {
       isPossible = false;
       status = 'unmoeglich';
       color = 'var(--text-muted)';
-      assessment = `Mathematisch nicht mehr möglich (erforderlich wäre Note ${rounded.toFixed(1)}, beste Note ist 1,0).`;
-    } else if (rounded > 6.0) {
-      isPossible = false;
-      status = 'unmoeglich';
-      color = 'var(--danger-red)';
-      assessment = `Ziel liegt unterhalb der schlechtesten Note (6,0) — dein Schnitt ist bereits besser als das Ziel!`;
+      assessment = `Mathematisch nicht mehr möglich (erforderlich wäre Note ${needed.toFixed(2)}, beste Note ist 1,0).`;
+    } else if (needed >= 6.0) {
+      status = 'sicher';
+      color = 'var(--success-green)';
+      assessment = 'Dein Schnitt ist bereits besser als das Ziel — selbst mit einer 6,0 erreichst du es!';
+      return {
+        needed: 6.0,
+        exactNeeded: needed.toFixed(2),
+        isPossible,
+        status,
+        color,
+        assessment,
+      };
     } else if (rounded <= 2.5) {
       status = 'locker';
       color = 'var(--success-green)';
@@ -213,7 +220,7 @@ export default function GradesTool() {
             className="card text-center"
             style={{
               marginBottom: '24px',
-              backgroundColor: 'var(--bg-subtle)',
+              backgroundColor: 'var(--marker-yellow-light)',
               borderWidth: '3px',
             }}
           >
@@ -253,9 +260,8 @@ export default function GradesTool() {
                   <button
                     key={g}
                     type="button"
-                    className={`chip ${parseFloat(customGradeInput) === g ? 'active' : ''}`}
+                    className={`chip ${parseFloat(customGradeInput.replace(',', '.')) === g ? 'active' : ''}`}
                     onClick={() => {
-                      setSelectedGrade(g);
                       setCustomGradeInput(g.toString());
                     }}
                     style={{ minWidth: '46px', padding: '6px 10px' }}

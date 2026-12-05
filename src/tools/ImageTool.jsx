@@ -9,7 +9,6 @@ import {
   IconImageCompress,
   IconImageConvert,
   IconDownload,
-  IconRefresh,
   IconTrash,
 } from '../components/Icons';
 
@@ -52,6 +51,20 @@ export default function ImageTool() {
   const [convertedSize, setConvertedSize] = useState(0);
 
   const fileInputRef = useRef(null);
+
+  // Endung passend zum tatsächlich erzeugten Blob-Typ
+  const extensionForType = (type) => (type === 'image/webp' ? 'webp' : type === 'image/png' ? 'png' : 'jpg');
+
+  // Object-URLs beim Verlassen der Seite freigeben
+  const urlsRef = useRef({});
+  useEffect(() => {
+    urlsRef.current = { originalUrl, compressedUrl, convertedUrl };
+  }, [originalUrl, compressedUrl, convertedUrl]);
+  useEffect(() => {
+    return () => {
+      Object.values(urlsRef.current).forEach((u) => u && URL.revokeObjectURL(u));
+    };
+  }, []);
 
   // Dateigröße schön formatieren
   const formatBytes = (bytes) => {
@@ -101,6 +114,7 @@ export default function ImageTool() {
 
     setIsProcessing(true);
     const img = new Image();
+    img.onerror = () => setIsProcessing(false);
     img.onload = () => {
       let w = img.naturalWidth;
       let h = img.naturalHeight;
@@ -115,8 +129,8 @@ export default function ImageTool() {
       canvas.height = h;
       const ctx = canvas.getContext('2d');
 
-      // Wenn PNG mit Qualität verkleinert wird, WebP oder JPEG nehmen für echte Kompression
-      const exportType = selectedFile.type === 'image/png' ? 'image/webp' : selectedFile.type;
+      // PNG (und andere verlustfreie Formate) als WebP exportieren, damit die Qualität greift
+      const exportType = selectedFile.type === 'image/jpeg' ? 'image/jpeg' : 'image/webp';
       
       // Falls JPEG exportiert wird, weißen Hintergrund zeichnen
       if (exportType === 'image/jpeg') {
@@ -129,10 +143,12 @@ export default function ImageTool() {
       canvas.toBlob(
         (blob) => {
           if (blob) {
-            if (compressedUrl) URL.revokeObjectURL(compressedUrl);
             const url = URL.createObjectURL(blob);
             setCompressedBlob(blob);
-            setCompressedUrl(url);
+            setCompressedUrl((prev) => {
+              if (prev) URL.revokeObjectURL(prev);
+              return url;
+            });
             setCompressedSize(blob.size);
           }
           setIsProcessing(false);
@@ -142,7 +158,7 @@ export default function ImageTool() {
       );
     };
     img.src = originalUrl;
-  }, [selectedFile, originalUrl, quality, maxWidth, compressedUrl]);
+  }, [selectedFile, originalUrl, quality, maxWidth]);
 
   // 2. FORMAT KONVERTIEREN
   const processConversion = useCallback(() => {
@@ -150,6 +166,7 @@ export default function ImageTool() {
 
     setIsProcessing(true);
     const img = new Image();
+    img.onerror = () => setIsProcessing(false);
     img.onload = () => {
       const w = img.naturalWidth;
       const h = img.naturalHeight;
@@ -170,10 +187,12 @@ export default function ImageTool() {
       canvas.toBlob(
         (blob) => {
           if (blob) {
-            if (convertedUrl) URL.revokeObjectURL(convertedUrl);
             const url = URL.createObjectURL(blob);
             setConvertedBlob(blob);
-            setConvertedUrl(url);
+            setConvertedUrl((prev) => {
+              if (prev) URL.revokeObjectURL(prev);
+              return url;
+            });
             setConvertedSize(blob.size);
           }
           setIsProcessing(false);
@@ -183,7 +202,7 @@ export default function ImageTool() {
       );
     };
     img.src = originalUrl;
-  }, [selectedFile, originalUrl, targetFormat, jpgBgColor, convertedUrl]);
+  }, [selectedFile, originalUrl, targetFormat, jpgBgColor]);
 
   // Automatisch bei Änderung neu verarbeiten
   useEffect(() => {
@@ -199,12 +218,12 @@ export default function ImageTool() {
   }, [originalUrl, quality, maxWidth, targetFormat, jpgBgColor, currentTab, processCompression, processConversion]);
 
   // Download Handler
-  const handleDownload = (blob, extension) => {
-    if (!blob) return;
+  const handleDownload = (blob, url) => {
+    if (!blob || !url) return;
     const a = document.createElement('a');
     const baseName = selectedFile ? selectedFile.name.replace(/\.[^/.]+$/, '') : 'bild';
-    a.download = `${baseName}-${currentTab === 'compress' ? 'komprimiert' : 'konvertiert'}.${extension}`;
-    a.href = URL.createObjectURL(blob);
+    a.download = `${baseName}-${currentTab === 'compress' ? 'komprimiert' : 'konvertiert'}.${extensionForType(blob.type)}`;
+    a.href = url;
     a.click();
   };
 
@@ -218,6 +237,9 @@ export default function ImageTool() {
     setCompressedUrl('');
     setConvertedBlob(null);
     setConvertedUrl('');
+    setOriginalSize(0);
+    setCompressedSize(0);
+    setConvertedSize(0);
   };
 
   // Ersparnis in Prozent
@@ -278,7 +300,7 @@ export default function ImageTool() {
             borderStyle: 'dashed',
             borderWidth: '3px',
             cursor: 'pointer',
-            backgroundColor: 'var(--bg-subtle)',
+            backgroundColor: 'var(--paper)',
           }}
           onClick={() => fileInputRef.current?.click()}
         >
@@ -287,7 +309,11 @@ export default function ImageTool() {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             style={{ display: 'none' }}
-            onChange={(e) => e.target.files && handleFileSelect(e.target.files[0])}
+            onChange={(e) => {
+              if (e.target.files && e.target.files[0]) handleFileSelect(e.target.files[0]);
+              // Zurücksetzen, damit dieselbe Datei erneut gewählt werden kann
+              e.target.value = '';
+            }}
           />
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px' }}>
             <span
@@ -412,7 +438,7 @@ export default function ImageTool() {
                 <button
                   type="button"
                   className="btn btn-primary btn-block"
-                  onClick={() => handleDownload(compressedBlob, selectedFile.type === 'image/png' ? 'webp' : 'jpg')}
+                  onClick={() => handleDownload(compressedBlob, compressedUrl)}
                   disabled={!compressedBlob || isProcessing}
                 >
                   <IconDownload width={20} height={20} />
@@ -475,10 +501,7 @@ export default function ImageTool() {
                   type="button"
                   className="btn btn-primary btn-block"
                   onClick={() =>
-                    handleDownload(
-                      convertedBlob,
-                      targetFormat === 'image/webp' ? 'webp' : targetFormat === 'image/png' ? 'png' : 'jpg'
-                    )
+                    handleDownload(convertedBlob, convertedUrl)
                   }
                   disabled={!convertedBlob || isProcessing}
                 >

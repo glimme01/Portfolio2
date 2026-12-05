@@ -13,7 +13,13 @@ const KEYBOARD_ROWS = [
   ['ENTER', 'Y', 'X', 'C', 'V', 'B', 'N', 'M', 'DEL'],
 ];
 
-// Tageswort deterministisch per Datums-Hash (YYYY-MM-DD)
+// Lokales Datum als YYYY-MM-DD (nicht UTC, sonst wechselt der Spielstand erst um 1/2 Uhr nachts)
+function getLocalDateKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Tageswort deterministisch per Datums-Hash
 function getDailyWordIndex() {
   const today = new Date();
   const dateStr = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
@@ -52,14 +58,16 @@ export default function WordleTool() {
   // Daily State aus localStorage laden
   useEffect(() => {
     if (mode === 'DAILY') {
-      const todayKey = `mf_wordle_daily_${new Date().toISOString().slice(0, 10)}`;
+      const todayKey = `mf_wordle_daily_${getLocalDateKey()}`;
       try {
         const saved = localStorage.getItem(todayKey);
         if (saved) {
           const parsed = JSON.parse(saved);
           setGuesses(parsed.guesses || []);
+          setCurrentGuess('');
+          setMessage('');
           setGameStatus(parsed.status || 'IN_PROGRESS');
-          setTargetWord(parsed.target || WORDLE_WORDS[getDailyWordIndex()]);
+          setTargetWord(parsed.target || TARGET_WORDS[getDailyWordIndex()] || 'APFEL');
           return;
         }
       } catch (e) {
@@ -70,6 +78,7 @@ export default function WordleTool() {
       setTargetWord(dailyWord);
       setGuesses([]);
       setCurrentGuess('');
+      setMessage('');
       setGameStatus('IN_PROGRESS');
     } else {
       // Übungsmodus: zufälliges Wort
@@ -77,6 +86,7 @@ export default function WordleTool() {
       setTargetWord(TARGET_WORDS[randomIdx]);
       setGuesses([]);
       setCurrentGuess('');
+      setMessage('');
       setGameStatus('IN_PROGRESS');
     }
   }, [mode]);
@@ -101,7 +111,7 @@ export default function WordleTool() {
   // Daily State speichern
   const saveDailyProgress = useCallback((newGuesses, newStatus, target) => {
     if (mode !== 'DAILY') return;
-    const todayKey = `mf_wordle_daily_${new Date().toISOString().slice(0, 10)}`;
+    const todayKey = `mf_wordle_daily_${getLocalDateKey()}`;
     try {
       localStorage.setItem(
         todayKey,
@@ -202,8 +212,12 @@ export default function WordleTool() {
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Tippen in Formularfeldern nicht abfangen
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
       const key = e.key.toUpperCase();
       if (key === 'ENTER') {
+        // Verhindert, dass Enter zusätzlich den fokussierten Bildschirm-Tastatur-Button auslöst
+        e.preventDefault();
         handleKeyPress('ENTER');
       } else if (key === 'BACKSPACE') {
         handleKeyPress('DEL');
@@ -341,9 +355,9 @@ export default function WordleTool() {
                   }
 
                   // Styling Kacheln
-                  let bg = '#ffffff';
-                  let color = '#111111';
-                  let border = '2.5px solid #111111';
+                  let bg = 'var(--paper)';
+                  let color = 'var(--ink)';
+                  let border = '2.5px solid var(--ink)';
 
                   if (status === 'CORRECT') {
                     bg = '#10b981'; // Grün
@@ -355,7 +369,7 @@ export default function WordleTool() {
                     bg = '#6b7280'; // Grau
                     color = '#ffffff';
                   } else if (status === 'TYPING') {
-                    border = '3px solid #ff5b00';
+                    border = '3px solid var(--red)';
                   }
 
                   return (
@@ -368,7 +382,7 @@ export default function WordleTool() {
                         color,
                         border,
                         borderRadius: '0px',
-                        boxShadow: '2px 2px 0 #111111',
+                        boxShadow: 'none',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -448,8 +462,8 @@ export default function WordleTool() {
             <div key={rIdx} style={{ display: 'flex', gap: '4px', justifyContent: 'center' }}>
               {row.map((k) => {
                 const status = keyStatusMap[k];
-                let bg = '#ffffff';
-                let col = '#111111';
+                let bg = 'var(--paper)';
+                let col = 'var(--ink)';
 
                 if (status === 'CORRECT') {
                   bg = '#10b981';
@@ -480,8 +494,8 @@ export default function WordleTool() {
                       backgroundColor: bg,
                       color: col,
                       borderRadius: '0px',
-                      border: '2px solid #111111',
-                      boxShadow: '1.5px 1.5px 0 #111111',
+                      border: '2px solid var(--ink)',
+                      boxShadow: 'none',
                       cursor: 'pointer',
                       transform: 'none',
                     }}

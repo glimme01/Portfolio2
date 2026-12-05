@@ -152,6 +152,7 @@ export default function ConverterTool() {
       if (toUnit === 'f') res = celsius * (9 / 5) + 32;
       if (toUnit === 'k') res = celsius + 273.15;
 
+      if (!Number.isFinite(res)) return 'zu groß';
       return Number(res.toFixed(4)).toString();
     }
 
@@ -161,6 +162,7 @@ export default function ConverterTool() {
 
     const baseValue = num * fromFactor;
     const converted = baseValue / toFactor;
+    if (!Number.isFinite(converted)) return 'zu groß';
 
     // Sinnvoll formatieren (ohne unnötige Nullen am Ende)
     if (Math.abs(converted) >= 1e6 || (Math.abs(converted) < 1e-4 && converted !== 0)) {

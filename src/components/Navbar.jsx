@@ -1,17 +1,14 @@
 // src/components/Navbar.jsx
-// Neo-Brutalismus Navbar: Eigenes Logo, Dropdown für alle 12 Tools, Dark-Mode-Umschalter & Mobile-Drawer
+// Neo-Brutalismus Navbar: Eigenes Logo ganz am Rand, Tools-Dropdown & Mobile-Drawer
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useTheme } from '../context/ThemeContext';
+import { useLocation } from 'react-router-dom';
+import ComicLink from './ComicLink';
 import {
-  IconSun,
-  IconMoon,
   IconMenu,
   IconClose,
   IconChevronDown,
   IconChevronUp,
-  IconArrowLeft,
   IconQr,
   IconPassword,
   IconConverter,
@@ -24,6 +21,10 @@ import {
   IconWordle,
   IconSpeed,
   IconCps,
+  IconPomodoro,
+  IconTextTransformer,
+  IconRace,
+  IconClimb,
 } from './Icons';
 import { TOOLS_DATA, CATEGORIES } from '../data/toolsData';
 
@@ -40,12 +41,14 @@ const iconMap = {
   IconWordle,
   IconSpeed,
   IconCps,
+  IconPomodoro,
+  IconTextTransformer,
+  IconRace,
+  IconClimb,
 };
 
 export default function Navbar() {
-  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
-  const navigate = useNavigate();
   const currentPath = location.pathname;
 
   const [toolsDropdownOpen, setToolsDropdownOpen] = useState(false);
@@ -53,8 +56,9 @@ export default function Navbar() {
 
   const dropdownRef = useRef(null);
   const drawerRef = useRef(null);
+  const toggleRef = useRef(null);
 
-  // Klick außerhalb des Dropdowns schließt es
+  // Klick außerhalb von Dropdowns schließt sie
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -65,12 +69,15 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Escape-Taste schließt Dropdown und Mobile-Menü
+  // Escape-Taste schließt Menüs
   useEffect(() => {
     function handleEscape(event) {
       if (event.key === 'Escape') {
         if (toolsDropdownOpen) setToolsDropdownOpen(false);
-        if (mobileMenuOpen) setMobileMenuOpen(false);
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+          toggleRef.current?.focus();
+        }
       }
     }
     document.addEventListener('keydown', handleEscape);
@@ -122,7 +129,7 @@ export default function Navbar() {
 
   // Aktives Tool für Breadcrumb ermitteln
   const activeTool = TOOLS_DATA.find((t) => {
-    if (t.path.startsWith(currentPath) && currentPath !== '/') return true;
+    if (t.path === currentPath) return true;
     if (currentPath === '/bilder' && (t.id === 'bild-kompressor' || t.id === 'bild-konverter')) {
       const search = new URLSearchParams(location.search);
       const tab = search.get('tab');
@@ -137,9 +144,9 @@ export default function Navbar() {
   return (
     <header className="app-navbar" role="banner">
       <div className="navbar-container">
-        {/* Linke Seite: Logo & Markenname */}
+        {/* Linke Seite: Logo & Markenname ganz am Rand */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <Link to="/" className="nav-brand" title="Mools — Startseite">
+          <ComicLink to="/" className="nav-brand" title="Mools — Startseite">
             <span className="nav-logo-box" aria-hidden="true">
               <img
                 src="/logo.png?v=3"
@@ -151,7 +158,7 @@ export default function Navbar() {
               <span className="brand-title">MOOLS</span>
               <span className="brand-sub">(Moritz und Tools checkst du? :/)</span>
             </div>
-          </Link>
+          </ComicLink>
 
           {/* Breadcrumb auf Tool-Seiten (auf Desktop) */}
           {!isHome && (
@@ -164,13 +171,10 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Rechte Seite: Desktop Navigation & Theme-Umschalter */}
+        {/* Rechte Seite: Tools-Dropdown & Mobile-Button */}
         <div className="nav-actions-group">
-          {/* Desktop Links */}
+          {/* Desktop Links & Dropdown */}
           <nav className="nav-links-desktop" aria-label="Hauptnavigation">
-
-
-            {/* Dropdown für alle 12 Tools */}
             <div className="nav-dropdown-wrapper" ref={dropdownRef}>
               <button
                 type="button"
@@ -197,7 +201,7 @@ export default function Navbar() {
                         {catTools.map((t) => {
                           const IconComp = iconMap[t.icon] || IconQr;
                           return (
-                            <Link
+                            <ComicLink
                               key={t.id}
                               to={t.path}
                               className="dropdown-item"
@@ -205,7 +209,7 @@ export default function Navbar() {
                             >
                               <IconComp width={16} height={16} />
                               <span>{t.title}</span>
-                            </Link>
+                            </ComicLink>
                           );
                         })}
                       </div>
@@ -217,30 +221,9 @@ export default function Navbar() {
           </nav>
 
 
-
-          {/* Dark Mode Umschalter */}
-          <button
-            type="button"
-            className="theme-toggle-btn"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Zu hellem Design wechseln' : 'Zu dunklem Design wechseln'}
-            title={theme === 'dark' ? 'Hellmodus aktivieren' : 'Dunkelmodus aktivieren'}
-          >
-            {theme === 'dark' ? (
-              <>
-                <IconSun width={18} height={18} />
-                <span className="theme-toggle-text">HELL</span>
-              </>
-            ) : (
-              <>
-                <IconMoon width={18} height={18} />
-                <span className="theme-toggle-text">DUNKEL</span>
-              </>
-            )}
-          </button>
-
           {/* Mobile Hamburger Button */}
           <button
+            ref={toggleRef}
             type="button"
             className="btn btn-secondary mobile-nav-toggle"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -266,27 +249,27 @@ export default function Navbar() {
           />
           <div ref={drawerRef} className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigation">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Link
+              <ComicLink
                 to="/"
                 className="btn btn-block btn-primary"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                ZUR ÜBERSICHT (ALLE 12 TOOLS)
-              </Link>
+                ZUR ÜBERSICHT (ALLE TOOLS)
+              </ComicLink>
             </div>
 
             <hr className="dashed-divider" style={{ margin: '8px 0' }} />
 
             <div>
-              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-muted)' }}>
-                ALLE 12 WERKZEUGE DIREKT ÖFFNEN:
+              <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text-main)' }}>
+                ALLE WERKZEUGE DIREKT ÖFFNEN:
               </span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '12px' }}>
                 {TOOLS_DATA.map((t) => {
                   const IconComp = iconMap[t.icon] || IconQr;
-                  const isActive = currentPath === t.path;
+                  const isActive = activeTool?.id === t.id;
                   return (
-                    <Link
+                    <ComicLink
                       key={t.id}
                       to={t.path}
                       className="dropdown-item"
@@ -294,13 +277,12 @@ export default function Navbar() {
                         padding: '10px 12px',
                         backgroundColor: isActive ? 'var(--bg-subtle)' : 'transparent',
                         border: 'var(--border-width-sm) solid var(--border-color)',
-                        borderRadius: 'var(--radius-md)',
                       }}
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <IconComp width={18} height={18} />
-                      <span style={{ flexGrow: 1 }}>{t.title}</span>
-                    </Link>
+                      <span style={{ flexGrow: 1, fontWeight: 700 }}>{t.title}</span>
+                    </ComicLink>
                   );
                 })}
               </div>

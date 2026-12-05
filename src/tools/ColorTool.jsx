@@ -10,9 +10,8 @@ import CopyButton from '../components/CopyButton';
 function hexToRgb(hex) {
   let c = hex.replace('#', '').trim();
   if (c.length === 3) c = c.split('').map((x) => x + x).join('');
-  if (c.length !== 6) return null;
+  if (!/^[0-9a-f]{6}$/i.test(c)) return null;
   const num = parseInt(c, 16);
-  if (isNaN(num)) return null;
   return {
     r: (num >> 16) & 255,
     g: (num >> 8) & 255,
@@ -419,7 +418,7 @@ export default function ColorTool() {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                backgroundColor: '#ffffff',
+                backgroundColor: 'var(--paper)',
                 border: 'var(--border-width-sm) solid var(--border-color)',
                 borderRadius: 'var(--radius-md)',
                 boxShadow: '2px 2px 0 var(--border-color)',

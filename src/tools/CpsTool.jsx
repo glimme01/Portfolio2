@@ -41,25 +41,6 @@ export default function CpsTool() {
   const timerIdRef = useRef(null);
   const clicksRef = useRef(0);
 
-  // Timer Tick
-  useEffect(() => {
-    if (gameState === 'RUNNING') {
-      const interval = setInterval(() => {
-        const elapsed = (performance.now() - startTimeRef.current) / 1000;
-        const remaining = Math.max(0, TEST_DURATION - elapsed);
-        setTimeLeft(parseFloat(remaining.toFixed(1)));
-
-        if (remaining <= 0) {
-          clearInterval(interval);
-          finishTest();
-        }
-      }, 50);
-
-      timerIdRef.current = interval;
-      return () => clearInterval(interval);
-    }
-  }, [gameState]);
-
   // Test beenden
   const finishTest = () => {
     const finalClicks = clicksRef.current;
@@ -96,6 +77,25 @@ export default function CpsTool() {
       return nextList;
     });
   };
+
+  // Timer Tick
+  useEffect(() => {
+    if (gameState === 'RUNNING') {
+      const interval = setInterval(() => {
+        const elapsed = (performance.now() - startTimeRef.current) / 1000;
+        const remaining = Math.max(0, TEST_DURATION - elapsed);
+        setTimeLeft(parseFloat(remaining.toFixed(1)));
+
+        if (remaining <= 0) {
+          clearInterval(interval);
+          finishTest();
+        }
+      }, 50);
+
+      timerIdRef.current = interval;
+      return () => clearInterval(interval);
+    }
+  }, [gameState]); // eslint-disable-line react-hooks/exhaustive-deps -- finishTest liest nur Refs/aktuellen Bestwert
 
   // Pointerdown Klick-Handler (Zero-Latency!)
   const handlePointerDown = (e) => {
@@ -180,6 +180,8 @@ export default function CpsTool() {
         onKeyDown={(e) => {
           if (e.key === ' ' || e.key === 'Enter') {
             e.preventDefault();
+            // Gedrückt gehaltene Taste nicht als Dauerfeuer zählen
+            if (e.repeat) return;
             handlePointerDown(e);
           }
         }}
@@ -200,7 +202,7 @@ export default function CpsTool() {
           userSelect: 'none',
           WebkitUserSelect: 'none',
           touchAction: 'none',
-          backgroundColor: gameState === 'RUNNING' ? 'var(--marker-yellow-light)' : '#ffffff',
+          backgroundColor: gameState === 'RUNNING' ? 'var(--marker-yellow-light)' : 'var(--paper)',
           borderColor: gameState === 'RUNNING' ? 'var(--accent-orange)' : 'var(--border-color)',
           boxShadow: gameState === 'RUNNING' ? '2px 2px 0 #111' : 'var(--shadow-offset-lg)',
           transform: gameState === 'RUNNING' ? 'translate(2px, 2px)' : 'none',

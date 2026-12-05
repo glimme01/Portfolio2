@@ -96,7 +96,11 @@ export default function PasswordTool() {
   }, [generatePasswords]);
 
   // Entropie berechnen in Bits: L * log2(Poolgröße)
-  const poolSize = (useLower ? 26 : 0) + (useUpper ? 26 : 0) + (useNumbers ? 10 : 0) + (useSymbols ? 32 : 0);
+  const poolSize =
+    (useLower ? CHAR_SETS.lower.length : 0) +
+    (useUpper ? CHAR_SETS.upper.length : 0) +
+    (useNumbers ? CHAR_SETS.numbers.length : 0) +
+    (useSymbols ? CHAR_SETS.symbols.length : 0);
   const entropy = poolSize > 0 ? Math.round(length * (Math.log(poolSize) / Math.log(2))) : 0;
 
   // Stärke-Einstufung

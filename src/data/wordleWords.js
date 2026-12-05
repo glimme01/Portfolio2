@@ -8,13 +8,13 @@ import ALL_VALID_WORDS from './words.json';
 // Kuratierte Auswahl geläufiger, alltagsbekannter deutscher 5-Buchstaben-Wörter als Rätsel-Ziele
 export const TARGET_WORDS = [
   'ABEND', 'ACHSE', 'ACKER', 'ADLER', 'ALARM', 'AMPEL', 'AMSEL', 'ANGST', 'ANKER', 'APFEL',
-  'ARENA', 'ARMEE', 'AROMA', 'ARTEN', 'ASCHE', 'ATLAS', 'AUGEN', 'AUTOR', 'BADEN', 'BAHNEN',
+  'ARENA', 'ARMEE', 'AROMA', 'ARTEN', 'ASCHE', 'ATLAS', 'AUGEN', 'AUTOR', 'BADEN',
   'BANDE', 'BARON', 'BASIS', 'BAUER', 'BEBEN', 'BEERE', 'BEINE', 'BESEN', 'BETON', 'BEUTE',
   'BIBER', 'BIENE', 'BIRNE', 'BITTE', 'BLATT', 'BLECH', 'BLICK', 'BLITZ', 'BLOCK', 'BLUME',
   'BLUTE', 'BODEN', 'BOGEN', 'BOHNE', 'BOMBE', 'BOOTS', 'BRAND', 'BRAUN', 'BRAUT', 'BREIT',
   'BRIEF', 'BRISE', 'BRUCH', 'BRUST', 'BUCHE', 'BUCHT', 'BULLE', 'BUNTE', 'BUSCH', 'CHAOS',
   'CHIPS', 'CLOWN', 'COACH', 'CREME', 'CURRY', 'DAMEN', 'DAMPF', 'DANKE', 'DATEN', 'DATUM',
-  'DAUER', 'DAUMEN', 'DECKE', 'DEICH', 'DOLCH', 'DOSEN', 'DRAHT', 'DRAMA', 'DRUCK', 'DUELL',
+  'DAUER', 'DECKE', 'DEICH', 'DOLCH', 'DOSEN', 'DRAHT', 'DRAMA', 'DRUCK', 'DUELL',
   'DURST', 'EBENE', 'EICHE', 'EIFER', 'EIMER', 'EISEN', 'ELEND', 'ELITE', 'ENGEL', 'ENKEL',
   'ERNTE', 'ESCHE', 'ESSEN', 'ETAGE', 'ETHIK', 'FABEL', 'FADEN', 'FAHNE', 'FAHRT', 'FALKE',
   'FALLE', 'FALTE', 'FARBE', 'FASAN', 'FASER', 'FATAL', 'FAUST', 'FEDER', 'FEIER', 'FEIGE',
