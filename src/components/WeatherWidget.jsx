@@ -93,8 +93,8 @@ export default function WeatherWidget({ compact = false, floating = false }) {
   useEffect(() => {
     // Wenn schon gültiger Cache da ist, nicht sofort neu anfragen
     if (weather) return;
-    // Floating-Widget ist auf Mobilgeräten per CSS ausgeblendet: dort keine Standortabfrage auslösen
-    if (floating && window.matchMedia('(max-width: 768px)').matches) return;
+    // Auf dem Handy ist das Widget per CSS ausgeblendet: dort keine Standortabfrage auslösen
+    if (window.matchMedia(floating ? '(max-width: 768px)' : '(max-width: 600px)').matches) return;
 
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(

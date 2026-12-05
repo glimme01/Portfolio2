@@ -2357,6 +2357,18 @@ input[type="checkbox"]:checked::before {
   transform: rotate(-2deg);
 }
 
+/* In der Kopfzeile: kleiner Kasten neben TOOLS, auf dem Handy ist dafür kein Platz */
+.app-navbar .weather-badge {
+  transform: rotate(-2deg);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+@media (max-width: 600px) {
+  .app-navbar .weather-badge {
+    display: none;
+  }
+}
+
 .weather-loc {
   border-left-color: var(--ink);
 }

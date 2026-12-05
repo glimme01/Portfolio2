@@ -1,11 +1,10 @@
 // src/App.jsx
-// Router & Layout: Header mit Breadcrumb, Main Content, Footer & Wetter-Widget
+// Router & Layout: Header mit Breadcrumb, Main Content & Footer (Wetter sitzt in der Kopfzeile)
 
 import React, { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import WeatherWidget from './components/WeatherWidget';
 
 // Seiten & Werkzeuge
 import Lobby from './pages/Lobby';
@@ -38,9 +37,6 @@ function ScrollToTop() {
 export default function App() {
   return (
     <div className="app-wrapper">
-      {/* Floating weather badge */}
-      <WeatherWidget floating />
-
       <ScrollToTop />
       <a href="#main-content" className="skip-link">
         Zum Inhalt springen

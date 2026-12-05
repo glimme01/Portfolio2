@@ -4,6 +4,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import ComicLink from './ComicLink';
+import WeatherWidget from './WeatherWidget';
 import {
   IconMenu,
   IconClose,
@@ -173,6 +174,9 @@ export default function Navbar() {
 
         {/* Rechte Seite: Tools-Dropdown & Mobile-Button */}
         <div className="nav-actions-group">
+          {/* Wetter als Erzählkasten in der Kopfzeile, damit es keine Panels verdeckt */}
+          <WeatherWidget compact />
+
           {/* Desktop Links & Dropdown */}
           <nav className="nav-links-desktop" aria-label="Hauptnavigation">
             <div className="nav-dropdown-wrapper" ref={dropdownRef}>
