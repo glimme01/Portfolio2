@@ -23,7 +23,9 @@ import PomodoroTool from './tools/PomodoroTool';
 import TextTransformerTool from './tools/TextTransformerTool';
 import VektorrennenTool from './tools/VektorrennenTool';
 import HeftrandTool from './tools/HeftrandTool';
-
+import PasserTool from './tools/PasserTool';
+import NagelzieherTool from './tools/NagelzieherTool';
+import { merkeBesuch, toolZuAdresse } from './data/verlauf';
 
 // Scroll-Restoration bei Routenwechsel
 function ScrollToTop() {
@@ -34,10 +36,21 @@ function ScrollToTop() {
   return null;
 }
 
+// Jedes geöffnete Tool landet im Verlauf, damit die Zange in der Lobby was zu sagen hat
+function MerkeBesuch() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    const tool = toolZuAdresse(pathname, search);
+    if (tool) merkeBesuch(tool.id);
+  }, [pathname, search]);
+  return null;
+}
+
 export default function App() {
   return (
     <div className="app-wrapper">
       <ScrollToTop />
+      <MerkeBesuch />
       <a href="#main-content" className="skip-link">
         Zum Inhalt springen
       </a>
@@ -63,6 +76,8 @@ export default function App() {
           <Route path="/text" element={<TextTransformerTool />} />
           <Route path="/vektorrennen" element={<VektorrennenTool />} />
           <Route path="/heftrand" element={<HeftrandTool />} />
+          <Route path="/passer" element={<PasserTool />} />
+          <Route path="/nagelzieher" element={<NagelzieherTool />} />
 
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />

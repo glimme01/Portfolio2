@@ -2666,6 +2666,18 @@ input[type="checkbox"]:checked::before {
   transform: translate(-11px, 7px) rotate(28deg);
 }
 
+/* Der Spruch der Zange zu dem, was du zuletzt offen hattest */
+.blase-spruch {
+  display: block;
+  max-width: 17em;
+  margin: 0 auto 4px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
 @keyframes blase-auf {
   from {
     opacity: 0;
@@ -2921,6 +2933,34 @@ input[type="checkbox"]:checked::before {
   text-underline-offset: 4px;
 }
 
+/* --- Zuletzt: kleine Panels, Symbol links, darunter wie oft --- */
+.panel-zuletzt {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: center;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.panel-zuletzt .panel-icon {
+  grid-row: 1 / span 2;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 0;
+}
+
+.panel-zuletzt .panel-desc {
+  grid-column: 2;
+  font-size: 0.8rem;
+}
+
+.zuletzt-vergessen {
+  display: block;
+  margin: 12px 0 0 auto;
+  min-height: 36px;
+  font-size: 0.78rem;
+}
+
 /* --- Mehr von mir: Bild ist die Zeichnung, oben ein Erzählkasten --- */
 .panel-link {
   grid-template-columns: minmax(0, 1fr);
@@ -3106,6 +3146,194 @@ input[type="checkbox"]:checked::before {
 
   ::view-transition-old(root),
   ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   COMIC-SPIELE: PASSER & NAGELZIEHER
+   ========================================================================== */
+.spiel-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-bottom: 18px;
+}
+
+.spiel-hud .erzaehlkasten:nth-child(2) {
+  background: var(--paper);
+  transform: rotate(-1.5deg);
+}
+
+.spiel-hud-best {
+  margin-left: auto;
+  background: var(--cyan);
+  transform: rotate(1.5deg);
+}
+
+.spiel-steuerung {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.spiel-tipp {
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.spiel-steuerung .spiel-tipp {
+  margin-top: 0;
+}
+
+/* Knall in der Mitte der Bühne: Punktzahl oder Lautmalerei */
+.spiel-knall {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 24px 12px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--red);
+  clip-path: polygon(0 12%, 10% 0, 52% 8%, 90% 0, 100% 18%, 95% 60%, 100% 100%, 55% 92%, 8% 100%, 0 70%, 5% 40%);
+  transform: translate(-50%, -50%) rotate(-4deg);
+  pointer-events: none;
+  animation: knall-auf 0.4s var(--boing) both;
+}
+
+.spiel-knall strong {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1;
+}
+
+.spiel-knall span {
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.spiel-knall-rot {
+  background: var(--red);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+@keyframes knall-auf {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3) rotate(-20deg);
+  }
+}
+
+.spiel-ende {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px;
+  animation: comic-pop 0.45s var(--boing) both;
+}
+
+.spiel-ende h2 {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+/* --- Passer --- */
+.passer-buehne,
+.nagel-buehne {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+
+.passer-svg,
+.nagel-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+}
+
+.passer-svg {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.passer-ziehbar {
+  cursor: grab;
+}
+
+.passer-ziehbar:active {
+  cursor: grabbing;
+}
+
+/* Farbe liegt wie Druckfarbe unter der Tusche */
+.passer-farbe {
+  mix-blend-mode: multiply;
+}
+
+.passer-drehen {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+}
+
+/* --- Nagelzieher --- */
+.nagel-buehne {
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Die Zange aus dem Logo hängt kopfüber, Backen nach unten */
+.nagel-zange {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: scaleY(-1);
+  transition: transform 0.12s var(--boing);
+}
+
+.nagel-zange-zu {
+  transform: scale(0.8, -1);
+}
+
+.nagel-fliegt {
+  transform-box: view-box;
+  animation: nagel-fliegt 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes nagel-fliegt {
+  to {
+    transform: translate(40px, -200px) rotate(28deg);
+    opacity: 0;
+  }
+}
+
+.nagel-geraeusch {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  fill: var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spiel-knall,
+  .spiel-ende,
+  .nagel-fliegt {
     animation: none;
   }
 }

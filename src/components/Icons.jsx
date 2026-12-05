@@ -416,3 +416,24 @@ export function IconClimb(props) {
     </svg>
   );
 }
+
+// Passer: Farbkreis und Konturkreis liegen versetzt übereinander
+export function IconPasser(props) {
+  return (
+    <svg {...defaultProps} {...props}>
+      <circle cx="10" cy="10" r="6" />
+      <circle cx="14" cy="14" r="6" strokeDasharray="3 2.5" />
+    </svg>
+  );
+}
+
+// Nagelzieher: Nagel mit Kopf, halb aus dem Brett
+export function IconNail(props) {
+  return (
+    <svg {...defaultProps} {...props}>
+      <path d="M8 4h8" />
+      <path d="M12 4v12l-1 2" />
+      <path d="M3 20h18" />
+    </svg>
+  );
+}

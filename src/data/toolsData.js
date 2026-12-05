@@ -164,6 +164,28 @@ export const TOOLS_DATA = [
     tags: ['spiel', 'game', 'klettern', 'climb', 'strichmännchen', 'stickman', 'ipad', 'touch', 'pause', 'langeweile'],
   },
 
+  {
+    id: 'passer',
+    title: 'Passer',
+    category: 'SPIELEREI',
+    path: '/passer',
+    icon: 'IconPasser',
+    description: 'Die Druckerei hat gepennt: Zieh die Farbe zurück unter die schwarze Kontur, ab Bild 3 auch drehen. 5 Bilder, je bis 100 Punkte.',
+    badge: 'OFFLINE',
+    tags: ['spiel', 'game', 'comic', 'druck', 'ziehen', 'genau', 'ipad', 'touch', 'pause', 'langeweile'],
+  },
+
+  {
+    id: 'nagelzieher',
+    title: 'Nagelzieher',
+    category: 'SPIELEREI',
+    path: '/nagelzieher',
+    icon: 'IconNail',
+    description: 'Halten zieht den Nagel mit der Zange raus. Hört das Brett auf zu wackeln, sofort loslassen, sonst knickt er um. 10 Nägel, jeder schneller.',
+    badge: 'OFFLINE',
+    tags: ['spiel', 'game', 'nagel', 'zange', 'reaktion', 'timing', 'ipad', 'touch', 'pause', 'langeweile'],
+  },
+
   // KATEGORIE: TECHNIK
   {
     id: 'passwort',

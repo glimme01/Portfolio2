@@ -26,6 +26,8 @@ import {
   IconTextTransformer,
   IconRace,
   IconClimb,
+  IconPasser,
+  IconNail,
 } from './Icons';
 import { TOOLS_DATA, CATEGORIES } from '../data/toolsData';
 
@@ -46,6 +48,8 @@ const iconMap = {
   IconTextTransformer,
   IconRace,
   IconClimb,
+  IconPasser,
+  IconNail,
 };
 
 export default function Navbar() {

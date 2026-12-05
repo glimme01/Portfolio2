@@ -8,6 +8,7 @@ import ComicLink from '../components/ComicLink';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { TOOLS_DATA, CATEGORIES } from '../data/toolsData';
 import { LINKS_DATA } from '../data/linksData';
+import { leseVerlauf, vergissVerlauf, zangenSpruch } from '../data/verlauf';
 import {
   IconQr,
   IconPassword,
@@ -25,6 +26,8 @@ import {
   IconTextTransformer,
   IconRace,
   IconClimb,
+  IconPasser,
+  IconNail,
   IconClear,
 } from '../components/Icons';
 
@@ -46,6 +49,8 @@ const iconMap = {
   IconTextTransformer,
   IconRace,
   IconClimb,
+  IconPasser,
+  IconNail,
 };
 
 // Druckfarbe je Fach, fest am Fach, damit sie beim Suchen nicht wechselt
@@ -101,6 +106,13 @@ export default function Lobby() {
   const [searchTerm, setSearchTerm] = useState('');
   // Zählt Tastendrücke, damit die Zange bei jedem einmal schnappt
   const [schnapp, setSchnapp] = useState(0);
+  // Was du zuletzt offen hattest, nur aus diesem Browser
+  const [verlauf, setVerlauf] = useState(leseVerlauf);
+  const spruch = zangenSpruch(verlauf);
+  const zuletzt = verlauf.zuletzt
+    .slice(0, 3)
+    .map((id) => TOOLS_DATA.find((t) => t.id === id))
+    .filter(Boolean);
 
   // Gefilterte Tools nach Suchbegriff
   const filteredTools = useMemo(() => {
@@ -174,11 +186,13 @@ export default function Lobby() {
             </span>
           </span>
           <label htmlFor="comic-suche" className="blase blase-frage">
+            {spruch && <span className="blase-spruch">{spruch}</span>}
             Was brauchst du?
           </label>
           <div className="blase blase-antwort">
             <input
               id="comic-suche"
+              aria-label="Was brauchst du?"
               type="search"
               placeholder="z. B. noten"
               autoComplete="off"
@@ -202,6 +216,53 @@ export default function Lobby() {
           </div>
         </div>
       </header>
+
+      {/* ====================================================================
+          ZULETZT: DIE ZANGE WEISS NOCH, WAS DU OFFEN HATTEST
+          ==================================================================== */}
+      {!searchTerm && zuletzt.length > 0 && (
+        <section
+          className="streifen streifen-zuletzt"
+          aria-labelledby="fach-zuletzt"
+          style={{ '--farbe': 'var(--paper)', '--kipp': '0.3deg' }}
+        >
+          <h2 id="fach-zuletzt" className="streifen-name">
+            Zuletzt
+          </h2>
+          <ul className="panels">
+            {zuletzt.map((tool, i) => {
+              const IconComp = iconMap[tool.icon] || IconQr;
+              const ecken = streifenEcken(zuletzt.length, 4);
+              const n = verlauf.zaehler[tool.id] || 0;
+              return (
+                <li key={tool.id} style={{ '--lang': 1, '--i': i, '--rein': `${DREH[(i + 6) % DREH.length]}deg` }}>
+                  <ComicLink
+                    to={tool.path}
+                    className="panel-tool panel-zuletzt"
+                    style={{ ...ecken[i], '--r': `${DREH[(i + 2) % DREH.length]}deg` }}
+                  >
+                    <span className="panel-icon" aria-hidden="true">
+                      <IconComp width={22} height={22} />
+                    </span>
+                    <span className="panel-titel">{tool.title}</span>
+                    <span className="panel-desc">{n === 1 ? 'einmal offen gehabt' : `${n}× offen gehabt`}</span>
+                  </ComicLink>
+                </li>
+              );
+            })}
+          </ul>
+          <button
+            type="button"
+            className="btn btn-xs zuletzt-vergessen"
+            onClick={() => {
+              vergissVerlauf();
+              setVerlauf(leseVerlauf());
+            }}
+          >
+            Vergessen
+          </button>
+        </section>
+      )}
 
       {/* ====================================================================
           STREIFEN: JE FACH EINE REIHE PANELS, NAME SEITLICH IM STEG
